@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente WebSocket</title>
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        body {
+			background-color: #fff8de;
+			color: black;
+			margin: 0;
+			padding: 0;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 100vh;
+		}
+		#chat {
+			background-color: #cac6b6;
+			border-radius: 30px;
+			padding: 20px;
+			width: 100%;
+			max-width: 600px;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+			transition: all 0.3s ease;
+		}
+
+		#chat:hover{
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+		}
+		ul {
+			list-style-type: none;
+			padding: 0;
+			margin-bottom: 20px;
+			max-height: 300px;
+			overflow-y: auto;
+		}
+		ul li {
+			margin-bottom: 10px;
+			padding: 10px;
+			border-radius: 8px;
+		}
+		form {
+			display: flex;
+			gap: 10px;
+		}
+		input {
+			flex: 1;
+			padding: 10px;
+			border: none;
+			border-radius: 20px;
+			background-color: #949491;
+			color: black;
+			font-size: 16px;
+		}
+		button {
+			background-color: #003881;
+			color: white;
+			border: none;
+			border-radius: 20px;
+			padding: 10px 20px;
+			cursor: pointer;
+			font-weight: bold;
+			transition: background-color 0.3s ease;
+		}
+		button:hover {
+			background-color: #3d6fb0;
+		}
+		h1 {
+			text-align: center;
+			color: #2b2b2b;
+			margin-bottom: 20px;
+		}
+		ul::-webkit-scrollbar {
+			width: 8px;
+		}
+		ul::-webkit-scrollbar-track {
+			background: #202024;
+		}
+		ul::-webkit-scrollbar-thumb {
+			background-color: #8257E5;
+			border-radius: 10px;
+		}
+		.message {
+			margin-top: 10px;
+
+			padding-top: 20px;
+			padding-bottom: 20px;
+			padding-left: 10px;
+
+			border: 1pt solid #949491;
+			border-radius: 20px;
+		}
+
+		.itemMsg {
+			margin-top: 5px;
+		}
+    </style>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.js"></script>
+</head>
+<body>
+    <div id="chat">
+        <h1>Chat</h1>
+        <form action="" id="form">
+            <input type="text" name="username" placeholder="Digite seu usuário...">
+			<input type="text" name="message" placeholder="Digite sua mensagem...">
+            <button type="submit">Enviar</button>
+        </form>
+		<div class="message"></div>
+    </div>
+    <script type="text/javascript">
+		var socket = io('http://localhost:3000');
+
+		function renderMessage(message) {
+			$('.message').append('<div class="itemMsg"><strong>'+ message.author +'</strong>: '+ message.message +'</div>')
+		}
+
+		socket.on('receivedMessage', function(message) {
+			renderMessage(message);
+		});
+
+		$('#chat').submit(function(event) {
+			event.preventDefault();
+
+			var author = $('input[name=username]').val();
+			var message = $('input[name=message]').val();
+
+			if (author.length && message.length) {
+				var messageObject = {
+					author: author,
+					message: message
+				};
+
+				renderMessage(messageObject)
+
+				socket.emit('sendMessage', messageObject);
+			}
+		})
+    </script>
+</body>
+</html>
